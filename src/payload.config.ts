@@ -3,7 +3,6 @@ import { fileURLToPath } from "url";
 import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import sharp from "sharp";
 
 import { Users } from "@/collections/Users";
 import { Experience } from "@/collections/Experience";
@@ -37,7 +36,10 @@ export default buildConfig({
   },
   collections: [Experience, Projects, Links, Users],
   globals: [Profile],
-  editor: lexicalEditor(),
+  editor: lexicalEditor({
+    // There is no upload collection for Lexical's upload nodes.
+    features: ({ defaultFeatures }) => defaultFeatures.filter(({ key }) => key !== "upload"),
+  }),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
@@ -49,5 +51,4 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || "",
     },
   }),
-  sharp,
 });

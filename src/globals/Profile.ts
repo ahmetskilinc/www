@@ -3,6 +3,8 @@ import { revalidateSite } from "@/hooks/revalidate";
 
 export const Profile: GlobalConfig = {
   slug: "profile",
+  authorship: false,
+  versions: false,
   access: {
     read: () => true,
   },

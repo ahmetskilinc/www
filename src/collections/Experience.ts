@@ -14,12 +14,14 @@ const validateEndDate: DateFieldValidation = (value, { siblingData }) => {
 
 export const Experience: CollectionConfig = {
   slug: "experience",
+  authorship: false,
   versions: {
     // Autosave keeps the admin's live preview updating as you type.
     drafts: { autosave: { interval: 800 } },
   },
   access: {
     read: publishedOrLoggedIn,
+    readVersions: ({ req }) => Boolean(req.user),
   },
   admin: {
     useAsTitle: "role",

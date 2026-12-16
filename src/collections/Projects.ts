@@ -4,6 +4,7 @@ import { revalidateSite } from "@/hooks/revalidate";
 
 export const Projects: CollectionConfig = {
   slug: "projects",
+  authorship: false,
   orderable: true,
   versions: {
     // Autosave keeps the admin's live preview updating as you type.
@@ -11,6 +12,7 @@ export const Projects: CollectionConfig = {
   },
   access: {
     read: publishedOrLoggedIn,
+    readVersions: ({ req }) => Boolean(req.user),
   },
   admin: {
     useAsTitle: "title",
