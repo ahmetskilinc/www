@@ -245,9 +245,13 @@ const seed = async () => {
     return;
   }
 
+  // Seeding runs outside Next.js, before the pages are built.
+  const context = { disableRevalidate: true };
+
   for (const { draft, description, ...job } of experience) {
     await payload.create({
       collection: "experience",
+      context,
       overrideAccess: true,
       data: {
         ...job,
@@ -261,6 +265,7 @@ const seed = async () => {
   for (const { draft, description, ...project } of projects) {
     await payload.create({
       collection: "projects",
+      context,
       overrideAccess: true,
       data: {
         ...project,
@@ -274,6 +279,7 @@ const seed = async () => {
   for (const item of links) {
     await payload.create({
       collection: "links",
+      context,
       overrideAccess: true,
       data: { ...item, _status: "published" },
     });
@@ -282,6 +288,7 @@ const seed = async () => {
 
   await payload.updateGlobal({
     slug: "profile",
+    context,
     overrideAccess: true,
     data: {
       greeting: "Hey, I'm Ahmet",

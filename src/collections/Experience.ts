@@ -1,6 +1,6 @@
 import type { CollectionConfig, DateFieldValidation } from "payload";
 import { publishedOrLoggedIn } from "@/access/publishedOrLoggedIn";
-import { revalidateSite } from "@/hooks/revalidate";
+import { revalidateCollectionPage } from "@/hooks/revalidate";
 
 const monthPicker = { date: { pickerAppearance: "monthOnly", displayFormat: "MMM yyyy" } } as const;
 
@@ -28,10 +28,7 @@ export const Experience: CollectionConfig = {
     defaultColumns: ["role", "company", "startDate", "endDate", "_status"],
     description: "Sorted on the site by start date, newest first.",
   },
-  hooks: {
-    afterChange: [revalidateSite],
-    afterDelete: [revalidateSite],
-  },
+  hooks: revalidateCollectionPage("/"),
   fields: [
     { name: "role", type: "text", required: true },
     {

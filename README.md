@@ -16,6 +16,14 @@ bun run dev
 
 The seed creates the first admin only when both seed credentials are set. Otherwise, open `/admin` to create one. Run `bun run lint`, `bun run typecheck` and `bun run build` to check the app.
 
+## Static pages and publishing
+
+The production build reads published content from PostgreSQL and generates HTML for `/` and `/links`. Run migrations and seed any initial content before building. The footer uses the configured production hostname so it can be rendered at build time.
+
+Payload invalidates `/` when the profile, published experience or published projects change. Published link changes invalidate only `/links`. The next visit regenerates the affected page. The homepage also refreshes after 24 hours to keep current job durations accurate. Signed-in previews bypass the public cache, and draft saves leave it intact.
+
+Run `bun test` to check the hooks. To verify caching, run `bun run build` and check that both public routes are marked `○`. Start the build with `bun run start` and inspect the `x-nextjs-cache` header before and after publishing in Payload. Development mode renders on demand.
+
 ## Upgrading an existing Payload 3 database
 
 All Payload packages are pinned to `4.0.0-beta.15`. Keep schema push disabled. The [Payload 4 migration guide](https://github.com/payloadcms/payload/blob/v4.0.0-beta.15/docs/migration-guide/v4.mdx#database-migrations) describes the required migration order.

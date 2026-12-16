@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { publishedOrLoggedIn } from "@/access/publishedOrLoggedIn";
-import { revalidateSite } from "@/hooks/revalidate";
+import { revalidateCollectionPage } from "@/hooks/revalidate";
 
 export const Links: CollectionConfig = {
   slug: "links",
@@ -18,10 +18,7 @@ export const Links: CollectionConfig = {
     defaultColumns: ["name", "url", "group", "_status"],
     description: "Links shown on the /links page, grouped into sections.",
   },
-  hooks: {
-    afterChange: [revalidateSite],
-    afterDelete: [revalidateSite],
-  },
+  hooks: revalidateCollectionPage("/links"),
   fields: [
     { name: "name", type: "text", required: true },
     { name: "url", type: "text", required: true },

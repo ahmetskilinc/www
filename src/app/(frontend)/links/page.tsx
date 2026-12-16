@@ -1,6 +1,6 @@
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ArrowUpRight } from "lucide-react";
-import FooterWrapper from "@/components/FooterWrapper";
+import Footer from "@/components/Footer";
 import CustomLink from "@/components/CustomLink";
 import { getPayload } from "payload";
 import config from "@payload-config";
@@ -53,7 +53,7 @@ export default async function Links() {
         })}
       </div>
 
-      <FooterWrapper />
+      <Footer />
     </main>
   );
 }
