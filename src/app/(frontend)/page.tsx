@@ -6,7 +6,7 @@ import SectionTabs from "@/components/home/SectionTabs";
 import ExperienceList from "@/components/home/ExperienceList";
 import ProjectList from "@/components/home/ProjectList";
 import { cn } from "@/lib/utils";
-import { draftMode } from "next/headers";
+import { draftMode, headers } from "next/headers";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { RichText } from "@payloadcms/richtext-lexical/react";
@@ -18,8 +18,9 @@ export default async function Home() {
   const { isEnabled: draft } = await draftMode();
   const payload = await getPayload({ config });
 
-  // In draft mode (live preview) show the latest drafts; otherwise only published docs.
-  const versionQuery = draft ? { draft: true } : { where: { _status: { equals: "published" } } as const };
+  // Draft mode can outlive the admin session. Only preview for a signed-in editor.
+  const user = draft ? (await payload.auth({ headers: await headers() })).user : null;
+  const versionQuery = user ? { draft: true, user } : { where: { _status: { equals: "published" } } as const };
 
   const [profile, { docs: experience }, { docs: projects }] = await Promise.all([
     payload.findGlobal({ slug: "profile" }),
@@ -29,7 +30,7 @@ export default async function Home() {
 
   return (
     <main className="text-zinc-900 dark:text-zinc-100 max-w-xl mx-auto px-4 py-4 min-h-svh flex flex-col justify-between">
-      {draft ? <DraftModeBar /> : null}
+      {user ? <DraftModeBar /> : null}
       <div>
         <section className="mb-6">
           <h1 className="text-xl font-medium tracking-tight mb-4 flex items-baseline justify-between">

@@ -2,13 +2,12 @@
 
 import { useTheme } from "@/components/ThemeProvider";
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const THEME_TRANSITION_MS = 400;
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const transitionTimeout = useRef<number>(undefined);
 
   const toggleTheme = () => {
@@ -21,14 +20,7 @@ export function ThemeToggle() {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
-  useEffect(() => {
-    setMounted(true);
-    return () => window.clearTimeout(transitionTimeout.current);
-  }, []);
-
-  if (!mounted) {
-    return <div className="w-8 h-8"></div>;
-  }
+  useEffect(() => () => window.clearTimeout(transitionTimeout.current), []);
 
   return (
     <button
@@ -36,7 +28,8 @@ export function ThemeToggle() {
       className="w-8 h-8 flex items-center justify-center rounded-md bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
       aria-label="Toggle theme"
     >
-      {resolvedTheme === "dark" ? <Sun className="w-4 h-4 text-zinc-100" /> : <Moon className="w-4 h-4 text-zinc-900" />}
+      <Sun className="hidden w-4 h-4 text-zinc-100 dark:block" />
+      <Moon className="w-4 h-4 text-zinc-900 dark:hidden" />
     </button>
   );
 }

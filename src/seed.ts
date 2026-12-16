@@ -1,33 +1,7 @@
+import { buildEditorState, type SerializedTextNode } from "@payloadcms/richtext-lexical";
 import { getPayload } from "payload";
 import config from "@payload-config";
-
-const richText = (children: object[]) => ({
-  root: {
-    type: "root",
-    format: "" as const,
-    indent: 0,
-    version: 1,
-    direction: "ltr" as const,
-    children: [
-      {
-        type: "paragraph",
-        format: "" as const,
-        indent: 0,
-        version: 1,
-        direction: "ltr" as const,
-        children,
-      },
-    ],
-  },
-});
-
-const text = (t: string) => ({ type: "text", version: 1, text: t });
-const link = (t: string, url: string) => ({
-  type: "link",
-  version: 3,
-  fields: { url, newTab: true, linkType: "custom" },
-  children: [text(t)],
-});
+import type { Experience, Profile, Project } from "@/payload-types";
 
 // Month dates are stored as noon UTC on the 1st, matching the experience_dates migration.
 const month = (yyyyMm: string) => `${yyyyMm}-01T12:00:00.000Z`;
@@ -210,6 +184,43 @@ const links = [
   { name: "Instagram", url: "https://dub.sh/ahmetig", group: "socials" },
 ] as const;
 
+const text = (value: string): SerializedTextNode => ({
+  type: "text",
+  detail: 0,
+  format: 0,
+  mode: "normal",
+  style: "",
+  text: value,
+  version: 1,
+});
+
+const bio = buildEditorState<Profile["bio"]>({
+  nodes: [
+    {
+      type: "paragraph",
+      direction: "ltr",
+      format: "",
+      indent: 0,
+      textFormat: 0,
+      textStyle: "",
+      version: 1,
+      children: [
+        text("Software Engineer from London. Currently working as a Senior Frontend Engineer at "),
+        {
+          type: "link",
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          version: 3,
+          fields: { url: "https://coderabbit.ai/", newTab: true, linkType: "custom" },
+          children: [text("CodeRabbit AI")],
+        },
+        text("."),
+      ],
+    },
+  ],
+});
+
 const socials = [
   { platform: "github", url: "https://dub.sh/ahmetgh" },
   { platform: "x", url: "https://dub.sh/ahmetx" },
@@ -223,21 +234,26 @@ const seed = async () => {
 
   // Local admin login, only when credentials are provided (see .env.example).
   const { SEED_ADMIN_EMAIL: email, SEED_ADMIN_PASSWORD: password } = process.env;
-  if (email && password && (await payload.count({ collection: "users" })).totalDocs === 0) {
-    await payload.create({ collection: "users", data: { email, password } });
+  if (email && password && (await payload.count({ collection: "users", overrideAccess: true })).totalDocs === 0) {
+    await payload.create({ collection: "users", overrideAccess: true, data: { email, password } });
     payload.logger.info(`Created admin user ${email}.`);
   }
 
-  const existing = await payload.count({ collection: "experience" });
+  const existing = await payload.count({ collection: "experience", overrideAccess: true });
   if (existing.totalDocs > 0) {
     payload.logger.info("Database already has content — skipping seed.");
-    process.exit(0);
+    return;
   }
 
   for (const { draft, description, ...job } of experience) {
     await payload.create({
       collection: "experience",
-      data: { ...job, description: richText([text(description)]), _status: draft ? "draft" : "published" },
+      overrideAccess: true,
+      data: {
+        ...job,
+        description: buildEditorState<Experience["description"]>({ text: description }),
+        _status: draft ? "draft" : "published",
+      },
     });
   }
   payload.logger.info(`Seeded ${experience.length} experience entries.`);
@@ -245,7 +261,12 @@ const seed = async () => {
   for (const { draft, description, ...project } of projects) {
     await payload.create({
       collection: "projects",
-      data: { ...project, description: richText([text(description)]), _status: draft ? "draft" : "published" },
+      overrideAccess: true,
+      data: {
+        ...project,
+        description: buildEditorState<Project["description"]>({ text: description }),
+        _status: draft ? "draft" : "published",
+      },
     });
   }
   payload.logger.info(`Seeded ${projects.length} projects.`);
@@ -253,6 +274,7 @@ const seed = async () => {
   for (const item of links) {
     await payload.create({
       collection: "links",
+      overrideAccess: true,
       data: { ...item, _status: "published" },
     });
   }
@@ -260,22 +282,14 @@ const seed = async () => {
 
   await payload.updateGlobal({
     slug: "profile",
+    overrideAccess: true,
     data: {
       greeting: "Hey, I'm Ahmet",
-      bio: richText([
-        text("Software Engineer from London. Currently working as a Senior Frontend Engineer at "),
-        link("CodeRabbit AI", "https://coderabbit.ai/"),
-        text("."),
-      ]),
+      bio,
       socials: [...socials],
     },
   });
   payload.logger.info("Seeded profile global.");
-
-  process.exit(0);
 };
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+await seed();

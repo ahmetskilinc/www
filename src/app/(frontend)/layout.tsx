@@ -3,7 +3,7 @@ import { getUrl } from "@/utilities/getUrl";
 import { Geist_Mono, Geist } from "next/font/google";
 import { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { Analytics } from "@vercel/analytics/react";
+import { Analytics } from "@vercel/analytics/next";
 
 type Props = {
   children: React.ReactNode;
@@ -18,15 +18,12 @@ const GeistMono = Geist_Mono({
 const RootLayout: React.FC<Props> = ({ children }) => {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </head>
       <body className="font-geist-sans bg-white overscroll-none dark:bg-zinc-900">
         <ThemeProvider defaultTheme="system" storageKey="ahmet-theme">
           {children}
         </ThemeProvider>
+        {process.env.VERCEL === "1" || process.env.NODE_ENV === "development" ? <Analytics /> : null}
       </body>
-      <Analytics />
     </html>
   );
 };
@@ -34,12 +31,18 @@ const RootLayout: React.FC<Props> = ({ children }) => {
 export default RootLayout;
 
 export const viewport: Viewport = {
-  themeColor: "##ffffff",
-  initialScale: 1,
+  themeColor: "#ffffff",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(getUrl),
+  openGraph: {
+    images: [{ url: "/opengraph-image.jpg", width: 1280, height: 640, type: "image/jpeg" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [{ url: "/twitter-image.jpg", width: 1280, height: 640, type: "image/jpeg" }],
+  },
   title: {
     default: "Ahmet Kilinc | Software Engineer | Based in London",
     template: `%s - Ahmet Kilinc | Software Engineer | Based in London`,

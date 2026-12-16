@@ -4,12 +4,14 @@ import { revalidateSite } from "@/hooks/revalidate";
 
 export const Links: CollectionConfig = {
   slug: "links",
+  authorship: false,
   orderable: true,
   versions: {
     drafts: true,
   },
   access: {
     read: publishedOrLoggedIn,
+    readVersions: ({ req }) => Boolean(req.user),
   },
   admin: {
     useAsTitle: "name",
