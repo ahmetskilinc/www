@@ -74,7 +74,6 @@ export type LexicalNodes_3FFEA8CE =
   | SerializedRelationshipNode<
       | 'experience'
       | 'projects'
-      | 'links'
       | 'users'
       | 'payload-kv'
       | 'payload-locked-documents'
@@ -107,7 +106,6 @@ export interface Config {
   collections: {
     experience: Experience;
     projects: Project;
-    links: Link;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -119,7 +117,6 @@ export interface Config {
   collectionsSelect: {
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
-    links: LinksSelect<false> | LinksSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -213,26 +210,6 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Links shown on the /links page, grouped into sections.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "links".
- */
-export interface Link {
-  id: number;
-  _order?: string | null;
-  name: string;
-  url: string;
-  group: 'featured' | 'projects' | 'socials';
-  /**
-   * Vercel Analytics event name. Defaults to "<name>_link_clicked".
-   */
-  track?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -296,10 +273,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'projects';
         value: number | Project;
-      } | null)
-    | ({
-        relationTo: 'links';
-        value: number | Link;
       } | null)
     | ({
         relationTo: 'users';
@@ -396,20 +369,6 @@ export interface ProjectsSelect<T extends boolean = true> {
   link?: T;
   github?: T;
   technologies?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "links_select".
- */
-export interface LinksSelect<T extends boolean = true> {
-  _order?: T;
-  name?: T;
-  url?: T;
-  group?: T;
-  track?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -570,7 +529,7 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'experience' | 'projects' | 'links' | 'users';
+    relatedCollection: 'experience' | 'projects' | 'users';
     where?:
       | {
           [k: string]: unknown;
@@ -592,7 +551,7 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('experience' | 'projects' | 'links' | 'users')[] | null;
+    excludedCollections?: ('experience' | 'projects' | 'users')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }

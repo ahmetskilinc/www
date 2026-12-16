@@ -7,7 +7,6 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { Users } from "@/collections/Users";
 import { Experience } from "@/collections/Experience";
 import { Projects } from "@/collections/Projects";
-import { Links } from "@/collections/Links";
 import { Profile } from "@/globals/Profile";
 
 const filename = fileURLToPath(import.meta.url);
@@ -34,7 +33,7 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Experience, Projects, Links, Users],
+  collections: [Experience, Projects, Users],
   globals: [Profile],
   editor: lexicalEditor({
     // There is no upload collection for Lexical's upload nodes.
