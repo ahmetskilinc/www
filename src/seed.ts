@@ -173,17 +173,6 @@ const projects: SeedProject[] = [
   },
 ];
 
-const links = [
-  { name: "Book a call", url: "https://cal.link/ahmet", group: "featured", track: "cal_link_clicked" },
-  { name: "oss.now (acquired)", url: "https://oss.now", group: "projects" },
-  { name: "ui.ahmet.studio", url: "https://ui.ahmet.studio", group: "projects" },
-  { name: "Portfolio", url: "https://dub.sh/ahmet", group: "socials" },
-  { name: "GitHub", url: "https://dub.sh/ahmetgh", group: "socials" },
-  { name: "X", url: "https://dub.sh/ahmetx", group: "socials" },
-  { name: "LinkedIn", url: "https://dub.sh/ahmetli", group: "socials" },
-  { name: "Instagram", url: "https://dub.sh/ahmetig", group: "socials" },
-] as const;
-
 const text = (value: string): SerializedTextNode => ({
   type: "text",
   detail: 0,
@@ -245,9 +234,13 @@ const seed = async () => {
     return;
   }
 
+  // Seeding runs outside Next.js, before the homepage is built.
+  const context = { disableRevalidate: true };
+
   for (const { draft, description, ...job } of experience) {
     await payload.create({
       collection: "experience",
+      context,
       overrideAccess: true,
       data: {
         ...job,
@@ -261,6 +254,7 @@ const seed = async () => {
   for (const { draft, description, ...project } of projects) {
     await payload.create({
       collection: "projects",
+      context,
       overrideAccess: true,
       data: {
         ...project,
@@ -271,17 +265,9 @@ const seed = async () => {
   }
   payload.logger.info(`Seeded ${projects.length} projects.`);
 
-  for (const item of links) {
-    await payload.create({
-      collection: "links",
-      overrideAccess: true,
-      data: { ...item, _status: "published" },
-    });
-  }
-  payload.logger.info(`Seeded ${links.length} links.`);
-
   await payload.updateGlobal({
     slug: "profile",
+    context,
     overrideAccess: true,
     data: {
       greeting: "Hey, I'm Ahmet",

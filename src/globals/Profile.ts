@@ -1,5 +1,5 @@
 import type { GlobalConfig } from "payload";
-import { revalidateSite } from "@/hooks/revalidate";
+import { revalidateProfile } from "@/hooks/revalidate";
 
 export const Profile: GlobalConfig = {
   slug: "profile",
@@ -9,7 +9,7 @@ export const Profile: GlobalConfig = {
     read: () => true,
   },
   hooks: {
-    afterChange: [revalidateSite],
+    afterChange: [revalidateProfile],
   },
   fields: [
     {

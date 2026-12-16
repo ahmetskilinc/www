@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { publishedOrLoggedIn } from "@/access/publishedOrLoggedIn";
-import { revalidateSite } from "@/hooks/revalidate";
+import { homePageHooks } from "@/hooks/revalidate";
 
 export const Projects: CollectionConfig = {
   slug: "projects",
@@ -18,10 +18,7 @@ export const Projects: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "link", "_status"],
   },
-  hooks: {
-    afterChange: [revalidateSite],
-    afterDelete: [revalidateSite],
-  },
+  hooks: homePageHooks(),
   fields: [
     { name: "title", type: "text", required: true },
     { name: "description", type: "richText", required: true },

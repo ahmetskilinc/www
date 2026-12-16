@@ -1,6 +1,6 @@
 import SocialMedia from "@/components/SocialMedia";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import FooterWrapper from "@/components/FooterWrapper";
+import Footer from "@/components/Footer";
 import DraftModeBar from "@/components/DraftModeBar";
 import SectionTabs from "@/components/home/SectionTabs";
 import ExperienceList from "@/components/home/ExperienceList";
@@ -18,7 +18,7 @@ export default async function Home() {
   const { isEnabled: draft } = await draftMode();
   const payload = await getPayload({ config });
 
-  // Draft mode can outlive the admin session. Only preview for a signed-in editor.
+  // Only read request headers in Draft Mode so public visits use the prebuilt page.
   const user = draft ? (await payload.auth({ headers: await headers() })).user : null;
   const versionQuery = user ? { draft: true, user } : { where: { _status: { equals: "published" } } as const };
 
@@ -59,7 +59,7 @@ export default async function Home() {
         />
       </div>
 
-      <FooterWrapper />
+      <Footer />
     </main>
   );
 }

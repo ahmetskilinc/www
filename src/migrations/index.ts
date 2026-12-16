@@ -4,6 +4,7 @@ import * as migration_20261001_202128_experience_dates from './20261001_202128_e
 import * as migration_20261001_202800_live_preview_autosave from './20261001_202800_live_preview_autosave';
 import * as migration_20261216_203819_row_ids from './20261216_203819_row_ids';
 import * as migration_20261216_203824_v4_schema from './20261216_203824_v4_schema';
+import * as migration_20261216_213925_remove_links from './20261216_213925_remove_links';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261216_203824_v4_schema.up,
     down: migration_20261216_203824_v4_schema.down,
-    name: '20261216_203824_v4_schema'
+    name: '20261216_203824_v4_schema',
+  },
+  {
+    up: migration_20261216_213925_remove_links.up,
+    down: migration_20261216_213925_remove_links.down,
+    name: '20261216_213925_remove_links'
   },
 ];

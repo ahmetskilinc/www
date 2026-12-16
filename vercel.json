@@ -2,7 +2,8 @@
   "buildCommand": "bun run ci",
   "git": {
     "deploymentEnabled": {
-      "codex/upgrade-payload-4": false
+      "codex/upgrade-payload-4": false,
+      "codex/static-portfolio-pages": false
     }
   }
 }
